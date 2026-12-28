@@ -1,14 +1,5 @@
 # Aplicación de ejemplo con Next-Auth 5
 
-## Referencias 
-
-- https://medium.com/@uriser/authentication-in-next-js-with-auth-js-nextauth-5-b74e3ae18ab8
-- https://github.com/uriseroussi/next-nextauthjs-example
-- https://www.youtube.com/watch?v=1MTyCvS05V4
-- https://github.com/AntonioErdeljac/next-auth-v5-advanced-guide
-- https://www.youtube.com/watch?v=VrBLfXfXfoY
-- https://authjs.dev/
-
 ## Pasos en el desarrollo de la aplicación
 
 ### Iniciar proyecto
@@ -21,8 +12,8 @@ npm  install  next-auth@beta
 ### Instalar soporte de Base Datos
 
 ```sh
-npm install prisma@6 -D
-npm install @prisma/client@6
+npm install prisma@7 -D
+npm install @prisma/client@7
 
 npx prisma init  # para crear archivo prisma/schema.prisma
 ```
@@ -30,11 +21,20 @@ npx prisma init  # para crear archivo prisma/schema.prisma
 Creamos archivo `lib/prisma.js`
 
 ```js
-import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@/generated/prisma/client';
 
-const prisma = globalThis.prisma || new PrismaClient()
+const globalForPrisma = globalThis
 
-if (process.env.NODE_ENV !== 'production') globalThis.prisma = prisma
+const prisma =
+    globalForPrisma.prisma ??
+    new PrismaClient({
+        adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+    });
+
+if (process.env.NODE_ENV !== 'production') {
+    globalForPrisma.prisma = prisma;
+}
 
 export default prisma
 ```
@@ -43,12 +43,12 @@ Editamos archivo `prisma/schema.prisma`
 
 ```prisma
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
-  provider  = "postgresql"
-  url  	    = env("DATABASE_URL")
+  provider = "postgresql"
 }
 
 model User {
@@ -75,10 +75,10 @@ npx  prisma  db  push   # para realizar migración (crear tabla)
   - .env
 
 
-### Instalar adaptador para Prisma
+### Instalar adaptador para Prisma y adaptadores de bases de datos
 
 ```sh
-npm install @auth/prisma-adapter
+npm install @auth/prisma-adapter @prisma/adapter-better-sqlite3@7 @prisma/adapter-pg@7
 ```
 
 ### Definir modelos para sistema de autenticación
@@ -106,17 +106,25 @@ npx  prisma  generate
 npx  prisma  db  push
 ```
 
-### Hacer sistema de registro
+### Cifrado de contraseñas
 
 ```sh
 npm  install  bcryptjs   # para cifrar contraseñas
 ```
 
 
-### Hacer uso de la semilla
+### Sembrado de datos
 
 ```sh
 npm  install  @paralleldrive/cuid2   # instalar paquete para cuid
-npm  run  seed                       # realizar sembrado
+npx  prisma db seed                  # realizar sembrado de datos
 ```
 
+## Referencias 
+
+- https://medium.com/@uriser/authentication-in-next-js-with-auth-js-nextauth-5-b74e3ae18ab8
+- https://github.com/uriseroussi/next-nextauthjs-example
+- https://www.youtube.com/watch?v=1MTyCvS05V4
+- https://github.com/AntonioErdeljac/next-auth-v5-advanced-guide
+- https://www.youtube.com/watch?v=VrBLfXfXfoY
+- https://authjs.dev/
