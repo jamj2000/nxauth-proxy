@@ -9,34 +9,21 @@ npx  create-next-app  nxauth5
 npm  install  next-auth@beta
 ```
 
-### Instalar soporte de Base Datos
+### Preparar Base Datos 
+
+1. Damos de alta una base de datos Postgres en [neon.tech](https://neon.tech).
+2. Anotamos datos de conexión, disponibles en `Dashboard` -> `Connection Details` -> `Prisma`
+  - schema.prisma
+  - .env
+
+
+### Instalar soporte para persistencia de datos
 
 ```sh
 npm install prisma@7 -D
 npm install @prisma/client@7
 
 npx prisma init  # para crear archivo prisma/schema.prisma
-```
-
-Creamos archivo `lib/prisma.js`
-
-```js
-import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '@/generated/prisma/client';
-
-const globalForPrisma = globalThis
-
-const prisma =
-    globalForPrisma.prisma ??
-    new PrismaClient({
-        adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-    });
-
-if (process.env.NODE_ENV !== 'production') {
-    globalForPrisma.prisma = prisma;
-}
-
-export default prisma
 ```
 
 Editamos archivo `prisma/schema.prisma`
@@ -67,12 +54,27 @@ npx  prisma  generate   # para generar cliente de prisma
 npx  prisma  db  push   # para realizar migración (crear tabla)
 ```
 
-### Preparar Base Datos 
+Creamos archivo `lib/prisma.js`
 
-1. Damos de alta una base de datos Postgres en [neon.tech](https://neon.tech).
-2. Anotamos datos de conexión, disponibles en `Dashboard` -> `Connection Details` -> `Prisma`
-  - schema.prisma
-  - .env
+```js
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@/generated/prisma/client';
+
+const globalForPrisma = globalThis
+
+const prisma =
+    globalForPrisma.prisma ??
+    new PrismaClient({
+        adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+    });
+
+if (process.env.NODE_ENV !== 'production') {
+    globalForPrisma.prisma = prisma;
+}
+
+export default prisma
+```
+
 
 
 ### Instalar adaptador para Prisma y adaptadores de bases de datos
@@ -117,7 +119,7 @@ npm  install  bcryptjs   # para cifrar contraseñas
 
 ```sh
 npm  install  @paralleldrive/cuid2   # instalar paquete para cuid
-npx  prisma db seed                  # realizar sembrado de datos
+npx  prisma  db  seed                # realizar sembrado de datos
 ```
 
 ## Referencias 
